@@ -13,6 +13,20 @@
       "PasswordHash": "mdS4d8RVGrljIbLL7JoAmPLC2G4glRa7Hl2mcugLhZE=",
       "PasswordSalt": "K8J3yp1zUHtqZA4iTQwQLg==",
       "CreatedAt": "2026-11-26T09:22:11.8907254Z"
+    },
+    {
+      "Id": "4aa5696b044b4d91bd3e848bd1525df8",
+      "Username": "abcxyz",
+      "Email": "ten@mien.com",
+      "FirstName": "Long",
+      "LastName": "Nguy\u1EC5n",
+      "Phone": "0123456789",
+      "Birthday": "2000-07-01T00:00:00",
+      "Language": "Ti\u1EBFng Vi\u1EC7t",
+      "Sex": "Nam",
+      "PasswordHash": "KjSiNSS/qvA7oQBy4H8nLEkpQq8nIwRoMfF9jTNUwHI=",
+      "PasswordSalt": "GZMvfCbShma/n7C83FF/iw==",
+      "CreatedAt": "2026-11-29T08:11:19.1522854Z"
     }
   ],
   "TokensToUserId": {
@@ -22,7 +36,12 @@
     "l5GHp1f9/kOo2xeQYzdX\u002BA==a04b8b12cfd941a8a53b107da456e3e4": "user-demo-1",
     "CcHwgj\u002BRMUaNNRVNlCvjmg==f33ab76b844a471b899785e4f1948633": "user-demo-1",
     "qcPUP4v/3UmoyHN2HKwBzA==be9bd2159e8b4cfa93655a001b2c8715": "user-demo-1",
-    "9n4d42woZ0GWBxxJ79qgiQ==98e33d6bca51417b8000ba609aca4bc1": "user-demo-1"
+    "9n4d42woZ0GWBxxJ79qgiQ==98e33d6bca51417b8000ba609aca4bc1": "user-demo-1",
+    "EqFKf2B8ykKN28ME9bwaIg==df86a5b6a4be467795e374ff21122ce3": "4aa5696b044b4d91bd3e848bd1525df8",
+    "Ln0vgha2LUayFb491Tqk\u002Bw==32d0d956000c42c7ba62453a828b230f": "4aa5696b044b4d91bd3e848bd1525df8",
+    "eKNNXlbnU0C\u002Bg1d1MvkVUw==6d255d5a8bd24b7bb6c4dc27c8ef723c": "4aa5696b044b4d91bd3e848bd1525df8",
+    "czjCU4o5XUynkJ74iSALlQ==f7aac6ba020349838031f672671eeacf": "4aa5696b044b4d91bd3e848bd1525df8",
+    "8QeA7SD9UEq4TLMGY\u002BlUog==858f26f67a74450390cc1e2969ea0242": "4aa5696b044b4d91bd3e848bd1525df8"
   },
   "Foods": [
     {
@@ -123,6 +142,17 @@
       "CreatedByUserId": "user-demo-1",
       "CreatedByUsername": "demo_user",
       "CreatedAt": "2026-11-26T09:22:46.6124136Z"
+    },
+    {
+      "Id": "c1532186e9374ac6b9a88f857c778784",
+      "Name": "B\u00E1nh b\u1ED9t l\u1ECDc",
+      "Price": 20000,
+      "Address": "Ph\u00FA Xu\u00E2n, TP.Hu\u1EBF",
+      "Description": "Ngon",
+      "Image": "C:\\Users\\ASUS\\Downloads\\2-7587-419D-92B5-Aba.jpg",
+      "CreatedByUserId": "4aa5696b044b4d91bd3e848bd1525df8",
+      "CreatedByUsername": "abcxyz",
+      "CreatedAt": "2026-11-29T08:37:36.4690221Z"
     }
   ]
 }

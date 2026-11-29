@@ -31,6 +31,7 @@ partial class FormTrangChinh
         lblBrandTitle = new Label();
         btnAnGiGio = new Button();
         btnThemMonAn = new Button();
+        btnXoaMonAn = new Button();
         tabMain = new TabControl();
         tabAll = new TabPage();
         pnlAllItems = new FlowLayoutPanel();
@@ -84,16 +85,33 @@ partial class FormTrangChinh
         btnThemMonAn.BackColor = Color.FromArgb(255, 228, 181);
         btnThemMonAn.FlatAppearance.BorderColor = Color.FromArgb(235, 185, 110);
         btnThemMonAn.FlatStyle = FlatStyle.Flat;
-        btnThemMonAn.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        btnThemMonAn.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnThemMonAn.ForeColor = Color.FromArgb(120, 65, 15);
-        btnThemMonAn.Location = new Point(481, 34);
+        btnThemMonAn.Location = new Point(481, 30);
         btnThemMonAn.Margin = new Padding(3, 4, 3, 4);
         btnThemMonAn.Name = "btnThemMonAn";
-        btnThemMonAn.Size = new Size(145, 59);
+        btnThemMonAn.Size = new Size(145, 29);
         btnThemMonAn.TabIndex = 2;
         btnThemMonAn.Text = "Thêm món ăn";
         btnThemMonAn.UseVisualStyleBackColor = false;
         btnThemMonAn.Click += btnThemMonAn_Click;
+        // 
+        // btnXoaMonAn
+        // 
+        btnXoaMonAn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnXoaMonAn.BackColor = Color.FromArgb(255, 232, 232);
+        btnXoaMonAn.FlatAppearance.BorderColor = Color.FromArgb(225, 130, 130);
+        btnXoaMonAn.FlatStyle = FlatStyle.Flat;
+        btnXoaMonAn.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        btnXoaMonAn.ForeColor = Color.FromArgb(160, 35, 35);
+        btnXoaMonAn.Location = new Point(481, 64);
+        btnXoaMonAn.Margin = new Padding(3, 4, 3, 4);
+        btnXoaMonAn.Name = "btnXoaMonAn";
+        btnXoaMonAn.Size = new Size(145, 29);
+        btnXoaMonAn.TabIndex = 9;
+        btnXoaMonAn.Text = "Xóa món đã chọn";
+        btnXoaMonAn.UseVisualStyleBackColor = false;
+        btnXoaMonAn.Click += btnXoaMonAn_Click;
         // 
         // tabMain
         // 
@@ -263,6 +281,7 @@ partial class FormTrangChinh
         Controls.Add(cboPage);
         Controls.Add(lblPage);
         Controls.Add(tabMain);
+        Controls.Add(btnXoaMonAn);
         Controls.Add(btnThemMonAn);
         Controls.Add(btnAnGiGio);
         Controls.Add(lblBrandTitle);
@@ -278,7 +297,6 @@ partial class FormTrangChinh
         pnlStatusBar.PerformLayout();
         ResumeLayout(false);
         PerformLayout();
-
     }
 
     #endregion
@@ -286,6 +304,7 @@ partial class FormTrangChinh
     private System.Windows.Forms.Label lblBrandTitle;
     private System.Windows.Forms.Button btnAnGiGio;
     private System.Windows.Forms.Button btnThemMonAn;
+    private System.Windows.Forms.Button btnXoaMonAn;
     private System.Windows.Forms.TabControl tabMain;
     private System.Windows.Forms.TabPage tabAll;
     private System.Windows.Forms.FlowLayoutPanel pnlAllItems;
