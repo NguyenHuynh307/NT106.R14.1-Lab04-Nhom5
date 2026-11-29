@@ -1,3 +1,8 @@
+// =============================================================================
+// [FILE 6/7] Models\MovieInfo.cs — MODEL DỮ LIỆU PHIM CRAWL TỪ BETACINEMAS.VN
+// =============================================================================
+// VAI TRÒ: Chứa đúng 6 trường dữ liệu thật trích xuất từ HTML và tuần tự hóa xuống Data\movies.json.
+// =============================================================================
 namespace Lab04_Bai04.Models;
 
 public class MovieInfo

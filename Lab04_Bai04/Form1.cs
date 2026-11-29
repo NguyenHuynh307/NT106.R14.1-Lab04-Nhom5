@@ -1,3 +1,13 @@
+// =============================================================================
+// [FILE 1/7] Form1.cs — MÀN HÌNH CHÍNH "PHIM ĐANG CHIẾU" & ĐIỀU PHỐI TOÀN BÀI 4
+// =============================================================================
+// QUY TRÌNH CHẠY TỔNG THỂ CỦA BÀI 4 (mở file này khi giảng viên hỏi luồng chạy):
+//   Bước 1: Program.Main() -> khởi tạo Form1() -> sự kiện Shown tự gọi CrawlMoviesAsync()
+//   Bước 2: CrawlMoviesAsync() -> gọi BetaCinemaCrawler.CrawlAndSaveAsync() (HTTP GET + HtmlAgilityPack + lưu Data\movies.json)
+//   Bước 3: LoadPostersWithProgressAsync() -> tải ảnh banner từng phim (cập nhật ProgressBar 55% -> 100%, cache theo DetailUrl)
+//   Bước 4: Click banner / nút "Chi tiết" -> OpenMovieDetail() -> mở FormChiTietPhim (WebView2)
+//   Bước 5: Bấm nút "Đặt vé" -> OpenBookingPlaceholder() -> mở FormDatVe -> gọi BookingRepository.BookSeatsAtomicAsync() -> hiện Hóa đơn
+// =============================================================================
 using System.Reflection;
 using System.Diagnostics;
 using Lab04_Bai04.Models;
@@ -24,11 +34,12 @@ public partial class Form1 : Form
     private ProgressBar _progressBar = null!;
     private Label _lblStatus = null!;
 
+    // [KHỞI TẠO] Khai báo đường dẫn Data\movies.json, khởi tạo BookingRepository (bộ nhớ), dựng UI và tự crawl khi mở Form
     public Form1()
     {
         InitializeComponent();
         _moviesJsonPath = Path.Combine(AppContext.BaseDirectory, "Data", "movies.json");
-        _bookingRepo = new BookingRepository(Path.Combine(AppContext.BaseDirectory, "Data", "PhongVe.db"));
+        _bookingRepo = new BookingRepository();
         BuildMinimalistUi();
 
         Shown += async (_, _) => await CrawlMoviesAsync();
@@ -229,6 +240,7 @@ public partial class Form1 : Form
         return Math.Max(Px(520), usable);
     }
 
+    // [LUỒNG CRAWL CHÍNH] Gọi BetaCinemaCrawler lấy 12 phim -> vẽ danh sách -> tải ảnh banner; mất mạng thì nạp dự phòng từ movies.json
     private async Task CrawlMoviesAsync()
     {
         _cts?.Cancel();
@@ -293,6 +305,7 @@ public partial class Form1 : Form
         }
     }
 
+    // [TẢI ẢNH BANNER + PROGRESSBAR] Tải từng ảnh bất đồng bộ qua HttpClient, cache theo DetailUrl, đẩy ProgressBar từ 55% -> 100%
     private async Task LoadPostersWithProgressAsync(
         List<MovieInfo> movies,
         IProgress<(int Percent, string Message)> progress,
@@ -521,6 +534,7 @@ public partial class Form1 : Form
         _flowMovies.ResumeLayout();
     }
 
+    // [MỞ CHI TIẾT PHIM] Gọi khi click banner / tên phim / nút Chi tiết -> mở FormChiTietPhim (WebView2)
     private void OpenMovieDetail(MovieInfo movie)
     {
         if (string.IsNullOrWhiteSpace(movie.DetailUrl)) return;
@@ -528,6 +542,7 @@ public partial class Form1 : Form
         frm.ShowDialog(this);
     }
 
+    // [MỞ FORM ĐẶT VÉ] Gọi khi bấm nút "Đặt vé" trên thẻ phim -> truyền MovieInfo & BookingRepository sang FormDatVe
     private void OpenBookingPlaceholder(MovieInfo movie)
     {
         using var frm = new FormDatVe(movie, _bookingRepo);
@@ -540,6 +555,7 @@ public partial class Form1 : Form
         prop?.SetValue(control, true, null);
     }
 
+    // [XEM FILE JSON] Mở trực tiếp Data\movies.json bằng trình mặc định của Windows để kiểm chứng dữ liệu đã trích xuất
     private void BtnOpenJson_Click(object? sender, EventArgs e)
     {
         if (!File.Exists(_moviesJsonPath))

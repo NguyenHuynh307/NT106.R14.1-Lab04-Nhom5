@@ -1,3 +1,8 @@
+// =============================================================================
+// [FILE 7/7] Models\BookingModels.cs — MODEL SUẤT CHIẾU (LAB 2), CHI TIẾT GHẾ & HÓA ĐƠN
+// =============================================================================
+// VAI TRÒ: Định nghĩa 8 suất chiếu chuẩn từ Lab02_Bai05.cs (0.80 / 1.00 / 1.15 / 0.85), SeatDetail, BookingReceipt và BookingResult.
+// =============================================================================
 namespace Lab04_Bai04.Models;
 
 public sealed record ShowtimeOption(string Time, decimal Rate, string Label)

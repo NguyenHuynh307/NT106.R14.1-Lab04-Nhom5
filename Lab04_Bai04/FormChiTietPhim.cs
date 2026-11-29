@@ -1,3 +1,9 @@
+// =============================================================================
+// [FILE 3/7] FormChiTietPhim.cs — XEM CHI TIẾT PHIM BẰNG WEBVIEW2 (EDGE CHROMIUM)
+// =============================================================================
+// VAI TRÒ: Được gọi từ Form1.OpenMovieDetail() khi click vào banner/nút Chi tiết.
+// - Nhúng control Microsoft.Web.WebView2 để mở trực tiếp trang chi tiết phim trên betacinemas.vn.
+// =============================================================================
 using Lab04_Bai04.UI;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -86,6 +92,7 @@ public class FormChiTietPhim : Form
         Shown += FormChiTietPhim_Shown;
     }
 
+    // [KHỞI TẠO WEBVIEW2] Chờ EnsureCoreWebView2Async() sẵn sàng rồi gọi Navigate(_detailUrl) để tải trang chi tiết phim
     private async void FormChiTietPhim_Shown(object? sender, EventArgs e)
     {
         try

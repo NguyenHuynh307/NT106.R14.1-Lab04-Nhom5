@@ -1,3 +1,12 @@
+// =============================================================================
+// [FILE 4/7] FormDatVe.cs — GIAO DIỆN CHỌN GHẾ (NỀN TỐI) & HIỂN THỊ HÓA ĐƠN ĐẶT VÉ
+// =============================================================================
+// VAI TRÒ: Được gọi từ Form1.OpenBookingPlaceholder() khi nhân viên bấm "Đặt vé".
+// LUỒNG CHẠY:
+//   1. Mở Form -> Shown gọi ReloadSoldSeatsAsync() nạp các ghế đã bán từ BookingRepository (khóa & hiện dấu ×).
+//   2. Nhân viên chọn ghế -> SeatButton_Click() thêm/bỏ ghế -> UpdateSummary() tính tổng tiền tạm tính.
+//   3. Bấm "Đặt vé" -> BtnBook_Click() gọi BookingRepository.BookSeatsAtomicAsync() -> ShowReceiptDialog() hiện hóa đơn ngay.
+// =============================================================================
 using System.Globalization;
 using System.Text;
 using Lab04_Bai04.Models;
@@ -257,6 +266,7 @@ public class FormDatVe : Form
         Controls.Add(topPanel);
     }
 
+    // [DỰNG SƠ ĐỒ 15 GHẾ] Tạo lưới 3 hàng (A, B, C) x 5 cột (1..5) trên nền tối #121214
     private TableLayoutPanel BuildSeatGrid()
     {
         string[] rows = { "A", "B", "C" };
@@ -359,6 +369,7 @@ public class FormDatVe : Form
     private int SelectedRoom() => _cboRoom.SelectedIndex + 1;
     private ShowtimeOption SelectedShowtime() => (_cboShowtime.SelectedItem as ShowtimeOption) ?? ShowtimeOption.All[0];
 
+    // [NẠP GHẾ ĐÃ BÁN] Gọi mỗi khi mở Form hoặc đổi Phòng/Suất chiếu để khóa các ghế đã đặt trước đó
     private async Task ReloadSoldSeatsAsync()
     {
         _selectedSeats.Clear();
@@ -367,6 +378,7 @@ public class FormDatVe : Form
         UpdateSummary();
     }
 
+    // [CHỌN / BỎ CHỌN GHẾ] Cho phép chọn 1 hoặc cùng lúc nhiều ghế trống, sau đó cập nhật màu và tổng tiền
     private void SeatButton_Click(object? sender, EventArgs e)
     {
         if (sender is not Button btn || btn.Tag is not string code) return;
@@ -413,6 +425,7 @@ public class FormDatVe : Form
         }
     }
 
+    // [TÍNH TỔNG TIỀN TẠM TÍNH] Gọi BookingRepository.CalculateSeatPrice() cho từng ghế đang chọn và bật/tắt nút Đặt vé
     private void UpdateSummary()
     {
         var showtime = SelectedShowtime();
@@ -436,6 +449,7 @@ public class FormDatVe : Form
         _btnBook.BackColor = Theme.Accent;
     }
 
+    // [XÁC NHẬN ĐẶT VÉ] Khóa nút chống bấm đúp -> gọi BookSeatsAtomicAsync() -> thành công thì mở hóa đơn ngay
     private async void BtnBook_Click(object? sender, EventArgs e)
     {
         _btnBook.Enabled = false;
@@ -465,6 +479,7 @@ public class FormDatVe : Form
         }
     }
 
+    // [THÔNG BÁO HÓA ĐƠN NGAY] Hiển thị đầy đủ Khách hàng, Phim, Phòng, Suất, từng ghế & Tổng tiền theo yêu cầu đề Lab 4
     private void ShowReceiptDialog(BookingReceipt r)
     {
         var sb = new StringBuilder();

@@ -1,3 +1,11 @@
+// =============================================================================
+// [FILE 2/7] Services\BetaCinemaCrawler.cs — TẦNG MẠNG HTTP GET, PARSE HTML & JSON
+// =============================================================================
+// VAI TRÒ: Giao tiếp Web Server (https://betacinemas.vn/phim.htm) qua HTTPS (TCP+TLS cổng 443).
+// - Dùng 1 static readonly HttpClient duy nhất (Connection Pool 2 phút, Timeout 15s) -> tránh cạn cổng tạm.
+// - Dùng HtmlAgilityPack (XPath) bóc tách 12 phim -> lưu ra Data\movies.json (UTF-8 giữ nguyên dấu tiếng Việt).
+// - Không gọi REST API JSON (đó là Bài 7); Bài 4 lấy HTML trang web thật rồi phân tích DOM.
+// =============================================================================
 using System.Net.Http;
 using System.Text;
 using System.Text.Encodings.Web;
@@ -29,6 +37,7 @@ public class BetaCinemaCrawler
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
+    // [HÀM CRAWL CHÍNH] Gửi HTTP GET (kèm User-Agent) -> LoadHtml -> XPath lọc film-info -> chuẩn hóa URL -> lưu Data\movies.json
     public async Task<List<MovieInfo>> CrawlAndSaveAsync(
         string url,
         string jsonSavePath,
@@ -140,6 +149,7 @@ public class BetaCinemaCrawler
         return results;
     }
 
+    // [DỰ PHÒNG OFFLINE] Đọc lại danh sách phim từ Data\movies.json khi mất mạng hoặc web thay đổi cấu trúc
     public async Task<List<MovieInfo>> LoadFromJsonAsync(string jsonPath, CancellationToken ct = default)
     {
         if (!File.Exists(jsonPath))
@@ -149,6 +159,7 @@ public class BetaCinemaCrawler
         return JsonSerializer.Deserialize<List<MovieInfo>>(json, JsonOpts) ?? new List<MovieInfo>();
     }
 
+    // [TẢI ẢNH BANNER] Dùng chung _http tải mảng byte ảnh poster và chuyển thành Bitmap hiển thị lên PictureBox
     public async Task<Image?> DownloadImageAsync(string url, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(url))
@@ -173,6 +184,7 @@ public class BetaCinemaCrawler
         }
     }
 
+    // [CHUẨN HÓA URL] Đổi đường dẫn tương đối (/chi-tiet-phim.htm?...) thành URL tuyệt đối hợp lệ cho WebView2
     private static string ToAbsoluteUrl(string rawUrl)
     {
         if (string.IsNullOrWhiteSpace(rawUrl))

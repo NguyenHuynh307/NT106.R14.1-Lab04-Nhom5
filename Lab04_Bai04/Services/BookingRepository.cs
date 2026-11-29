@@ -1,37 +1,25 @@
-using Microsoft.Data.Sqlite;
+// =============================================================================
+// [FILE 5/7] Services\BookingRepository.cs — XỬ LÝ NGHIỆP VỤ ĐẶT VÉ & TÍNH TIỀN
+// =============================================================================
+// VAI TRÒ: Trái tim xử lý đặt vé của Bài 4 (lưu trong bộ nhớ, KHÔNG dùng SQLite vì đề chỉ yêu cầu thông báo khi đặt vé).
+// - Công thức giá kế thừa Lab 2 Bài 5: Tiền ghế = Giá vé chuẩn × Hệ số suất chiếu × Hệ số ghế.
+// - Đồng bộ chống đặt trùng ghế bằng SemaphoreSlim(1, 1) + nguyên tắc All-or-Nothing (chỉ cần 1 ghế trùng -> hủy cả đơn).
+// =============================================================================
 using Lab04_Bai04.Models;
 
 namespace Lab04_Bai04.Services;
 
 /// <summary>
-/// Lưu trữ khách hàng và vé đã đặt bằng SQLite.
-/// Dùng Transaction (BEGIN IMMEDIATE) + ràng buộc UNIQUE(MovieUrl, RoomNumber, Showtime, SeatCode)
-/// để chống đặt trùng ghế ở tầng CSDL và giữ nguyên trạng thái ghế sau khi tắt/mở lại ứng dụng.
+/// Quản lý trạng thái ghế và tính tiền đặt vé trong bộ nhớ (kế thừa Lab 2 Bài 5, không dùng SQLite).
+/// Dùng SemaphoreSlim(1, 1) chống đặt trùng ghế theo nguyên tắc All-or-Nothing.
 /// </summary>
 public sealed class BookingRepository
 {
-    private readonly string _connectionString;
+    private readonly SemaphoreSlim _lock = new(1, 1);
+    private readonly HashSet<string> _soldSeats = new(StringComparer.OrdinalIgnoreCase);
+    private long _nextBookingId = 1;
 
-    public string DatabasePath { get; }
-
-    public BookingRepository(string dbPath)
-    {
-        DatabasePath = dbPath;
-        string? dir = Path.GetDirectoryName(dbPath);
-        if (!string.IsNullOrWhiteSpace(dir))
-            Directory.CreateDirectory(dir);
-
-        _connectionString = new SqliteConnectionStringBuilder
-        {
-            DataSource = dbPath,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            DefaultTimeout = 5
-        }.ToString();
-
-        EnsureSchema();
-    }
-
-    // Quy tắc hệ số ghế chuẩn từ Lab02_Bai05.cs (SeatMultiplier)
+    // [HÀM PHÂN HẠNG GHẾ - LAB 2 BÀI 5] A1, A5, C1, C5 = Ghế rìa (×0.25); B2, B3, B4 = Ghế VIP (×2); còn lại = Ghế thường (×1)
     public static (string TierName, decimal Multiplier) GetSeatTier(string seatCode)
     {
         string code = seatCode.Trim().ToUpperInvariant();
@@ -42,77 +30,41 @@ public sealed class BookingRepository
         return ("Ghế thường", 1.00m);
     }
 
+    // [HÀM TÍNH TIỀN 1 GHẾ] Công thức chuẩn Lab 2: BasePrice * ShowtimeRate * SeatMultiplier
     public static decimal CalculateSeatPrice(string seatCode, decimal basePrice, decimal showtimeRate)
     {
         var (_, mult) = GetSeatTier(seatCode);
         return Math.Round(basePrice * showtimeRate * mult, MidpointRounding.AwayFromZero);
     }
 
-    private void EnsureSchema()
-    {
-        using var conn = new SqliteConnection(_connectionString);
-        conn.Open();
+    private static string SeatKey(string movieUrl, int roomNumber, string showtimeTime, string seatCode)
+        => $"{movieUrl}|{roomNumber}|{showtimeTime}|{seatCode.Trim().ToUpperInvariant()}";
 
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = @"
-PRAGMA journal_mode = WAL;
-PRAGMA foreign_keys = ON;
-
-CREATE TABLE IF NOT EXISTS Bookings (
-    BookingId    INTEGER PRIMARY KEY AUTOINCREMENT,
-    CustomerName TEXT    NOT NULL,
-    MovieUrl     TEXT    NOT NULL,
-    MovieTitle   TEXT    NOT NULL,
-    RoomNumber   INTEGER NOT NULL,
-    Showtime     TEXT    NOT NULL,
-    BasePrice    REAL    NOT NULL,
-    TotalAmount  REAL    NOT NULL,
-    CreatedAt    TEXT    NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS BookingSeats (
-    BookingSeatId INTEGER PRIMARY KEY AUTOINCREMENT,
-    BookingId     INTEGER NOT NULL,
-    MovieUrl      TEXT    NOT NULL,
-    RoomNumber    INTEGER NOT NULL,
-    Showtime      TEXT    NOT NULL,
-    SeatCode      TEXT    NOT NULL,
-    TierName      TEXT    NOT NULL,
-    SeatPrice     REAL    NOT NULL,
-    FOREIGN KEY (BookingId) REFERENCES Bookings(BookingId) ON DELETE CASCADE,
-    CONSTRAINT UQ_Movie_Room_Showtime_Seat UNIQUE (MovieUrl, RoomNumber, Showtime, SeatCode)
-);";
-        cmd.ExecuteNonQuery();
-    }
-
+    // [HÀM LẤY GHẾ ĐÃ BÁN] Trả về tập mã ghế đã bán của đúng (Phim + Phòng + Suất chiếu) hiện tại
     public async Task<HashSet<string>> GetSoldSeatsAsync(
         string movieUrl, int roomNumber, string showtimeTime, CancellationToken ct = default)
     {
+        string prefix = $"{movieUrl}|{roomNumber}|{showtimeTime}|";
         var sold = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        await using var conn = new SqliteConnection(_connectionString);
-        await conn.OpenAsync(ct);
-
-        await using var cmd = conn.CreateCommand();
-        cmd.CommandText = @"
-SELECT SeatCode
-FROM BookingSeats
-WHERE MovieUrl = $url AND RoomNumber = $room AND Showtime = $showtime;";
-        cmd.Parameters.AddWithValue("$url", movieUrl);
-        cmd.Parameters.AddWithValue("$room", roomNumber);
-        cmd.Parameters.AddWithValue("$showtime", showtimeTime);
-
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct))
-            sold.Add(reader.GetString(0));
+        await _lock.WaitAsync(ct);
+        try
+        {
+            foreach (string key in _soldSeats)
+            {
+                if (key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    sold.Add(key[prefix.Length..]);
+            }
+        }
+        finally
+        {
+            _lock.Release();
+        }
 
         return sold;
     }
 
-    /// <summary>
-    /// Đặt đơn lẻ hoặc đặt cùng lúc nhiều vé theo nguyên tắc All-or-Nothing trong 1 SQLite Transaction.
-    /// Chỉ cần 1 ghế đã được đặt trước -> Rollback toàn bộ đơn và trả danh sách ghế trùng.
-    /// </summary>
+    // [HÀM ĐẶT VÉ CHÍNH - ALL-OR-NOTHING] Validate -> khóa SemaphoreSlim -> kiểm tra trùng toàn bộ ghế -> ghi nhận & trả BookingReceipt
     public async Task<BookingResult> BookSeatsAtomicAsync(
         string customerName,
         MovieInfo movie,
@@ -138,95 +90,40 @@ WHERE MovieUrl = $url AND RoomNumber = $room AND Showtime = $showtime;";
         if (seats.Count == 0)
             return new BookingResult(false, "Vui lòng chọn ít nhất 1 ghế trên sơ đồ.");
 
-        var details = new List<SeatDetail>(seats.Count);
-        decimal total = 0m;
-        foreach (string code in seats)
-        {
-            var (tier, mult) = GetSeatTier(code);
-            decimal price = CalculateSeatPrice(code, basePrice, showtime.Rate);
-            details.Add(new SeatDetail
-            {
-                SeatCode = code,
-                TierName = tier,
-                Multiplier = mult,
-                Price = price
-            });
-            total += price;
-        }
-
-        await using var conn = new SqliteConnection(_connectionString);
-        await conn.OpenAsync(ct);
-
-        await using var beginCmd = conn.CreateCommand();
-        beginCmd.CommandText = "BEGIN IMMEDIATE;";
-        await beginCmd.ExecuteNonQueryAsync(ct);
-
+        await _lock.WaitAsync(ct);
         try
         {
-            var conflicts = new List<string>();
-            foreach (string code in seats)
-            {
-                await using var checkCmd = conn.CreateCommand();
-                checkCmd.CommandText = @"
-SELECT 1 FROM BookingSeats
-WHERE MovieUrl = $url AND RoomNumber = $room AND Showtime = $showtime AND SeatCode = $seat
-LIMIT 1;";
-                checkCmd.Parameters.AddWithValue("$url", movie.DetailUrl);
-                checkCmd.Parameters.AddWithValue("$room", roomNumber);
-                checkCmd.Parameters.AddWithValue("$showtime", showtime.Time);
-                checkCmd.Parameters.AddWithValue("$seat", code);
-
-                object? exists = await checkCmd.ExecuteScalarAsync(ct);
-                if (exists != null)
-                    conflicts.Add(code);
-            }
+            var conflicts = seats
+                .Where(code => _soldSeats.Contains(SeatKey(movie.DetailUrl, roomNumber, showtime.Time, code)))
+                .ToList();
 
             if (conflicts.Count > 0)
             {
-                await ExecuteSqlAsync(conn, "ROLLBACK;", ct);
                 return new BookingResult(
                     false,
                     $"Đặt vé thất bại! Các ghế sau đã có người đặt: {string.Join(", ", conflicts)}.");
             }
 
-            DateTime now = DateTime.Now;
-            await using var insertBooking = conn.CreateCommand();
-            insertBooking.CommandText = @"
-INSERT INTO Bookings (CustomerName, MovieUrl, MovieTitle, RoomNumber, Showtime, BasePrice, TotalAmount, CreatedAt)
-VALUES ($name, $url, $title, $room, $showtime, $basePrice, $total, $created);
-SELECT last_insert_rowid();";
-            insertBooking.Parameters.AddWithValue("$name", cleanName);
-            insertBooking.Parameters.AddWithValue("$url", movie.DetailUrl);
-            insertBooking.Parameters.AddWithValue("$title", movie.Title);
-            insertBooking.Parameters.AddWithValue("$room", roomNumber);
-            insertBooking.Parameters.AddWithValue("$showtime", showtime.Time);
-            insertBooking.Parameters.AddWithValue("$basePrice", (double)basePrice);
-            insertBooking.Parameters.AddWithValue("$total", (double)total);
-            insertBooking.Parameters.AddWithValue("$created", now.ToString("yyyy-MM-dd HH:mm:ss"));
-
-            long bookingId = (long)(await insertBooking.ExecuteScalarAsync(ct) ?? 0L);
-
-            foreach (var item in details)
+            var details = new List<SeatDetail>(seats.Count);
+            decimal total = 0m;
+            foreach (string code in seats)
             {
-                await using var insertSeat = conn.CreateCommand();
-                insertSeat.CommandText = @"
-INSERT INTO BookingSeats (BookingId, MovieUrl, RoomNumber, Showtime, SeatCode, TierName, SeatPrice)
-VALUES ($bid, $url, $room, $showtime, $seat, $tier, $price);";
-                insertSeat.Parameters.AddWithValue("$bid", bookingId);
-                insertSeat.Parameters.AddWithValue("$url", movie.DetailUrl);
-                insertSeat.Parameters.AddWithValue("$room", roomNumber);
-                insertSeat.Parameters.AddWithValue("$showtime", showtime.Time);
-                insertSeat.Parameters.AddWithValue("$seat", item.SeatCode);
-                insertSeat.Parameters.AddWithValue("$tier", item.TierName);
-                insertSeat.Parameters.AddWithValue("$price", (double)item.Price);
-                await insertSeat.ExecuteNonQueryAsync(ct);
+                _soldSeats.Add(SeatKey(movie.DetailUrl, roomNumber, showtime.Time, code));
+                var (tier, mult) = GetSeatTier(code);
+                decimal price = CalculateSeatPrice(code, basePrice, showtime.Rate);
+                details.Add(new SeatDetail
+                {
+                    SeatCode = code,
+                    TierName = tier,
+                    Multiplier = mult,
+                    Price = price
+                });
+                total += price;
             }
-
-            await ExecuteSqlAsync(conn, "COMMIT;", ct);
 
             var receipt = new BookingReceipt
             {
-                BookingId = bookingId,
+                BookingId = _nextBookingId++,
                 CustomerName = cleanName,
                 MovieTitle = movie.Title,
                 RoomNumber = roomNumber,
@@ -234,27 +131,14 @@ VALUES ($bid, $url, $room, $showtime, $seat, $tier, $price);";
                 BasePrice = basePrice,
                 Seats = details,
                 TotalAmount = total,
-                CreatedAt = now
+                CreatedAt = DateTime.Now
             };
 
             return new BookingResult(true, "Đặt vé thành công!", receipt);
         }
-        catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
+        finally
         {
-            await ExecuteSqlAsync(conn, "ROLLBACK;", ct);
-            return new BookingResult(false, "Đặt vé thất bại: một hoặc nhiều ghế vừa được người khác đặt trước.");
+            _lock.Release();
         }
-        catch (Exception ex)
-        {
-            await ExecuteSqlAsync(conn, "ROLLBACK;", ct);
-            return new BookingResult(false, $"Lỗi lưu cơ sở dữ liệu: {ex.Message}");
-        }
-    }
-
-    private static async Task ExecuteSqlAsync(SqliteConnection conn, string sql, CancellationToken ct)
-    {
-        await using var cmd = conn.CreateCommand();
-        cmd.CommandText = sql;
-        await cmd.ExecuteNonQueryAsync(ct);
     }
 }
