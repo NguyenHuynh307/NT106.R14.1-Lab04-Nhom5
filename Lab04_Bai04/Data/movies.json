@@ -1,0 +1,98 @@
+[
+  {
+    "Id": "M01",
+    "Title": "Trại Giam Hạnh Phúc",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=69bff545-eef0-49d4-91f3-4821a61f7bef",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f10%2f29%2ftghp-main-social-4-162507-291026-52.jpg",
+    "Genre": "Hài hước, Tình cảm",
+    "Duration": "127 phút"
+  },
+  {
+    "Id": "M02",
+    "Title": "Ngày Con Còn Mẹ",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=2b45fca0-b103-4f81-9bc7-81ab4e2d534e",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f10%2f19%2f111126-ngay-con-con-me-111402-191026-11.jpg",
+    "Genre": "Gia đình, Tâm lý",
+    "Duration": "107 phút"
+  },
+  {
+    "Id": "M03",
+    "Title": "Hexed: Thế Giới Phép Thuật",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=21740002-1df7-4cec-8a8a-46a733115e42",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f10%2f13%2fhexed-007c-g-vie-vn-70x100-103712-131026-89.jpg",
+    "Genre": "Hoạt hình, Phiêu lưu",
+    "Duration": "110 phút"
+  },
+  {
+    "Id": "M04",
+    "Title": "Người, Tựa Một Vì Sao",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=4ce28542-a118-4c1b-a9b4-a50a1cb48a69",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f11%2f09%2f1794198624003-8992430391126556610-g640876232815027437-ddb8da2327587148de818d4f01524c7e-163926-091126-62.jpg",
+    "Genre": "Tình cảm, Lãng mạn",
+    "Duration": "135 phút"
+  },
+  {
+    "Id": "M05",
+    "Title": "Vỏ Bọc Tân Binh",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=008106ee-90c1-4030-a15b-7c42274a5703",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f11%2f17%2f400x633-150052-171126-29.jpg",
+    "Genre": "Tâm lý, Giật gân",
+    "Duration": "108 phút"
+  },
+  {
+    "Id": "M06",
+    "Title": "Chị Chị Em Em 3",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=19456adb-79ce-40bf-aa8c-01b3e1fa797d",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f10%2f08%2f400x633-101304-081026-10.jpg",
+    "Genre": "Tâm lý, Tình cảm",
+    "Duration": "122 phút"
+  },
+  {
+    "Id": "M07",
+    "Title": "Ma Mút Con Vượt Kỷ Băng Hà",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=eb062462-53a0-4495-8ae7-dc4bc128ef7f",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f11%2f04%2fmmc-main-400x633-105318-041126-65.jpg",
+    "Genre": "Hoạt hình",
+    "Duration": "73 phút"
+  },
+  {
+    "Id": "M08",
+    "Title": "Đấu Trường Sinh Tử: Bình Minh Ngày Chiêu Quân",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=73a59956-87eb-4345-9204-90f1c85406a5",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f11%2f10%2f201126-dau-truong-sinh-tu-103157-101126-86.jpg",
+    "Genre": "Khoa học, viễn tưởng",
+    "Duration": "158 phút"
+  },
+  {
+    "Id": "M09",
+    "Title": "Godzilla Trừ Không",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=1f26f77e-41ac-47b1-a314-091af066ce8b",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f11%2f02%2f852x1292-114213-021126-52.png",
+    "Genre": "Hành động",
+    "Duration": "135 phút"
+  },
+  {
+    "Id": "M10",
+    "Title": "Bò Sữa Bay",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=65f5b437-3bbe-4768-97b0-d20a9475d626",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f10%2f02%2fteaser-poster-bsb-digital-2-154953-021026-89.jpg",
+    "Genre": "Tình cảm, Hài hước",
+    "Duration": "108 phút"
+  },
+  {
+    "Id": "M11",
+    "Title": "Thòng Lọng Ma: Quỷ Cái Đòi Mạng",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=755270ca-2c18-4f84-9f3d-2718a3880b68",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f11%2f04%2f400wx633h-095620-041126-59.jpg",
+    "Genre": "Kinh dị",
+    "Duration": "105 phút"
+  },
+  {
+    "Id": "M12",
+    "Title": "Ramayana: Khởi Nguồn Một Huyền Thoại",
+    "DetailUrl": "https://betacinemas.vn/chi-tiet-phim.htm?gf=2a8aebc8-1ce4-4be3-951d-fa41f5db4019",
+    "PosterUrl": "https://files.betacorp.vn/media%2fimages%2f2026%2f10%2f12%2frama-intl-online-1080x1350-tsr-04-114806-121026-98.jpg",
+    "Genre": "Hành động, Thần thoại",
+    "Duration": "168 phút"
+  }
+]
